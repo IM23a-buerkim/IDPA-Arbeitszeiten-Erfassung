@@ -6,15 +6,19 @@ CREATE TABLE public.Person (
   Name character varying NOT NULL,
   Nachname character varying,
   E-Mail character varying,
-  CONSTRAINT Person_pkey PRIMARY KEY (id)
+  user_id uuid,
+  CONSTRAINT Person_pkey PRIMARY KEY (id),
+  CONSTRAINT Person_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
 );
 CREATE TABLE public.Projekt (
   id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   Name character varying NOT NULL,
   Beschreibung text,
   Verantwortlicher_id bigint,
+  user_id uuid,
   CONSTRAINT Projekt_pkey PRIMARY KEY (id),
-  CONSTRAINT Projekt_Verantwortlicher_id_fkey FOREIGN KEY (Verantwortlicher_id) REFERENCES public.Person(id)
+  CONSTRAINT Projekt_Verantwortlicher_id_fkey FOREIGN KEY (Verantwortlicher_id) REFERENCES public.Person(id),
+  CONSTRAINT Projekt_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
 );
 CREATE TABLE public.Projekt_Person (
   id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
@@ -23,18 +27,13 @@ CREATE TABLE public.Projekt_Person (
   CONSTRAINT Projekt_Person_Projekt_id_fkey FOREIGN KEY (Projekt_id) REFERENCES public.Projekt(id),
   CONSTRAINT Projekt_Person_Person_id_fkey FOREIGN KEY (Person_id) REFERENCES public.Person(id)
 );
-CREATE TABLE public.Tag (
-  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
-  Tag character varying NOT NULL,
-  CONSTRAINT Tag_pkey PRIMARY KEY (id)
-);
 CREATE TABLE public.Zeiten (
   id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   Start_Zeit timestamp without time zone NOT NULL,
   Stunden integer,
-  Tag_id bigint,
   Projekt_id bigint,
+  user_id uuid,
   CONSTRAINT Zeiten_pkey PRIMARY KEY (id),
-  CONSTRAINT Zeiten_Tag_id_fkey FOREIGN KEY (Tag_id) REFERENCES public.Tag(id),
-  CONSTRAINT Zeiten_Projekt_id_fkey FOREIGN KEY (Projekt_id) REFERENCES public.Projekt(id)
+  CONSTRAINT Zeiten_Projekt_id_fkey FOREIGN KEY (Projekt_id) REFERENCES public.Projekt(id),
+  CONSTRAINT Zeiten_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
 );
