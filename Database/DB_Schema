@@ -1,0 +1,40 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.Person (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  Name character varying NOT NULL,
+  Nachname character varying,
+  E-Mail character varying,
+  CONSTRAINT Person_pkey PRIMARY KEY (id)
+);
+CREATE TABLE public.Projekt (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  Name character varying NOT NULL,
+  Beschreibung text,
+  Verantwortlicher_id bigint,
+  CONSTRAINT Projekt_pkey PRIMARY KEY (id),
+  CONSTRAINT Projekt_Verantwortlicher_id_fkey FOREIGN KEY (Verantwortlicher_id) REFERENCES public.Person(id)
+);
+CREATE TABLE public.Projekt_Person (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  Projekt_id bigint,
+  Person_id bigint,
+  CONSTRAINT Projekt_Person_Projekt_id_fkey FOREIGN KEY (Projekt_id) REFERENCES public.Projekt(id),
+  CONSTRAINT Projekt_Person_Person_id_fkey FOREIGN KEY (Person_id) REFERENCES public.Person(id)
+);
+CREATE TABLE public.Tag (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  Tag character varying NOT NULL,
+  CONSTRAINT Tag_pkey PRIMARY KEY (id)
+);
+CREATE TABLE public.Zeiten (
+  id bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
+  Start_Zeit timestamp without time zone NOT NULL,
+  Stunden integer,
+  Tag_id bigint,
+  Projekt_id bigint,
+  CONSTRAINT Zeiten_pkey PRIMARY KEY (id),
+  CONSTRAINT Zeiten_Tag_id_fkey FOREIGN KEY (Tag_id) REFERENCES public.Tag(id),
+  CONSTRAINT Zeiten_Projekt_id_fkey FOREIGN KEY (Projekt_id) REFERENCES public.Projekt(id)
+);
