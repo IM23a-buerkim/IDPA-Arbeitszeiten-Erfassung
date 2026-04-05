@@ -7,7 +7,7 @@
   --border-hi: #3a3a3a;
   --text: rgba(46, 206, 255, 0.68);
   --text-muted:#888;
-  --accent: #0034fa;
+  --accent: #3157f1;
   --accent-dim: #2ef7ff;
   --danger:    #ff4d4d;
   --radius:    6px;
@@ -43,6 +43,35 @@ header {
   letter-spacing: 0.15em;
   color: var(--accent);
 }
+
+.header-right {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  transition: all 0.15s;
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-hi);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #0f0f0f;
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent-dim); }
 
 main {
   max-width: 800px;
@@ -180,3 +209,123 @@ main {
   font-size: 0.85rem;
   padding: 12px 0;
 }
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(2px);
+}
+
+.modal-overlay.hidden { display: none; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 420px;
+  padding: 0;
+  animation: modalIn 0.15s ease;
+}
+
+.modal-small { max-width: 340px; }
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.modal-close {
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  padding: 2px 6px;
+}
+.modal-close:hover { color: var(--text); }
+
+.modal-body {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-body label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+  margin-bottom: -4px;
+}
+
+.modal-body p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.modal-body input,
+.modal-body textarea,
+.modal-body select {
+  background: var(--bg);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  padding: 10px 12px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s;
+  resize: none;
+}
+
+.modal-body input:focus,
+.modal-body textarea:focus,
+.modal-body select:focus {
+  border-color: var(--accent);
+}
+
+.modal-body select option { background: var(--surface); }
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius);
+  padding: 12px 20px;
+  font-size: 0.85rem;
+  color: var(--text);
+  z-index: 200;
+  animation: toastIn 0.2s ease;
+}
+
+.toast.hidden { display: none; }
+.toast.success { border-color: var(--accent); color: var(--accent); }
+.toast.error   { border-color: var(--danger); color: var(--danger); }

@@ -8,6 +8,20 @@ document.addEventListener('DOMContentLoaded', () => {
   bindEvents()
 })
 
+function bindEvents() {
+  document.getElementById('btnNeuesProjekt').addEventListener('click', () => openProjektModal())
+
+  document.getElementById('closeProjekt').addEventListener('click', closeProjektModal)
+  document.getElementById('cancelProjekt').addEventListener('click', closeProjektModal)
+  document.getElementById('saveProjekt').addEventListener('click', saveProjekt)
+
+  document.getElementById('modalProjekt').addEventListener('click', e => {
+    if (e.target.id === 'modalProjekt') closeProjektModal()
+  })
+}
+
+
+
 async function ladeProjekte() {
   const liste = document.getElementById('projektListe')
   liste.innerHTML = '<div class="loading">Lade Projekte...</div>'
@@ -30,7 +44,6 @@ async function ladeProjekte() {
 
   projekte = data
   renderProjekte(data)
-  fuelleZeitProjektSelect(data)
 }
 
 function renderProjekte(data) {
@@ -71,7 +84,6 @@ function renderProjekte(data) {
   })
 }
 
-// ZEITEN TABELLE
 function renderZeitenTabelle(zeiten, projektId) {
   if (zeiten.length === 0) {
     return '<div class="no-zeiten">Noch keine Zeiteinträge für dieses Projekt.</div>'
@@ -101,6 +113,47 @@ function renderZeitenTabelle(zeiten, projektId) {
       <tbody>${rows}</tbody>
     </table>
   `
+}
+
+function openProjektModal(projekt = null) {
+  document.getElementById('projektEditId').value = projekt ? projekt.id : ''
+  document.getElementById('projektName').value = projekt ? projekt.Name : ''
+  document.getElementById('projektBeschreibung').value = projekt ? (projekt.Beschreibung || '') : ''
+  document.getElementById('modalProjektTitel').textContent = projekt ? 'Projekt bearbeiten' : 'Neues Projekt'
+  document.getElementById('modalProjekt').classList.remove('hidden')
+  document.getElementById('projektName').focus()
+}
+
+function closeProjektModal() {
+  document.getElementById('modalProjekt').classList.add('hidden')
+}
+
+async function saveProjekt() {
+  const name = document.getElementById('projektName').value.trim()
+  const beschreibung = document.getElementById('projektBeschreibung').value.trim()
+  const editId = document.getElementById('projektEditId').value
+
+  if (!name) { showToast('Name ist erforderlich', 'error'); return }
+
+  if (editId) {
+    const { error } = await supabase
+      .from('Projekt')
+      .update({ Name: name, Beschreibung: beschreibung || null })
+      .eq('id', editId)
+
+    if (error) { showToast('Fehler: ' + error.message, 'error'); return }
+    showToast('Projekt aktualisiert', 'success')
+  } else {
+    const { error } = await supabase
+      .from('Projekt')
+      .insert({ Name: name, Beschreibung: beschreibung || null })
+
+    if (error) { showToast('Fehler: ' + error.message, 'error'); return }
+    showToast('Projekt erstellt', 'success')
+  }
+
+  closeProjektModal()
+  ladeProjekte()
 }
 
 function formatDatum(isoString) {
