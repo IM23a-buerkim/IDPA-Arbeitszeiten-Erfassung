@@ -16,6 +16,9 @@
     <div class="header-left">
         <span class="logo">ARBEITSZEITERFASSUNG</span>
     </div>
+    <div class="header-right">
+      <button id="btnNeuesProjekt" class="btn-outline">+ Projekt</button>
+    </div>
 </header>
 
 <main>
@@ -25,8 +28,29 @@
     </div>
 </main>
 
+<div id="modalProjekt" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modalProjektTitel">Neues Projekt</span>
+        <button class="modal-close" id="closeProjekt">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="projektEditId" />
+        <label>Name *</label>
+        <input type="text" id="projektName" placeholder="Projektname" />
+        <label>Beschreibung</label>
+        <textarea id="projektBeschreibung" placeholder="Optionale Beschreibung" rows="3"></textarea>
+        <div class="modal-actions">
+          <button class="btn-outline" id="cancelProjekt">Abbrechen</button>
+          <button class="btn-primary" id="saveProjekt">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 <footer>
 </footer>
+<div id="toast" class="toast hidden"></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
