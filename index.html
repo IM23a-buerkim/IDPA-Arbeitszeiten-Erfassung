@@ -18,6 +18,7 @@
     </div>
     <div class="header-right">
         <button id="btnNeuesProjekt" class="btn-outline">+ Projekt</button>
+        <button id="btnZeitEintragen" class="btn-primary">+ Zeit eintragen</button>
     </div>
 </header>
 
@@ -59,6 +60,29 @@
             <div class="modal-actions">
                 <button class="btn-outline" id="cancelDelete">Abbrechen</button>
                 <button class="btn-danger" id="confirmDelete">Löschen</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalZeit" class="modal-overlay hidden">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Zeit eintragen</span>
+            <button class="modal-close" id="closeZeit">✕</button>
+        </div>
+        <div class="modal-body">
+            <label>Projekt *</label>
+            <select id="zeitProjekt">
+                <option value="">Projekt wählen...</option>
+            </select>
+            <label>Datum & Startzeit *</label>
+            <input type="datetime-local" id="zeitStart"/>
+            <label>Stunden *</label>
+            <input type="number" id="zeitStunden" min="0.5" max="24" step="0.5" placeholder="z.B. 2.5"/>
+            <div class="modal-actions">
+                <button class="btn-outline" id="cancelZeit">Abbrechen</button>
+                <button class="btn-primary" id="saveZeit">Speichern</button>
             </div>
         </div>
     </div>

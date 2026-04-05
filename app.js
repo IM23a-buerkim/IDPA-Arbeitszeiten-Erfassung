@@ -10,10 +10,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function bindEvents() {
   document.getElementById('btnNeuesProjekt').addEventListener('click', () => openProjektModal())
+  document.getElementById('btnZeitEintragen').addEventListener('click', openZeitModal)
 
   document.getElementById('closeProjekt').addEventListener('click', closeProjektModal)
   document.getElementById('cancelProjekt').addEventListener('click', closeProjektModal)
   document.getElementById('saveProjekt').addEventListener('click', saveProjekt)
+
+  document.getElementById('closeZeit').addEventListener('click', closeZeitModal)
+  document.getElementById('cancelZeit').addEventListener('click', closeZeitModal)
+  document.getElementById('saveZeit').addEventListener('click', saveZeit)
 
   document.getElementById('closeDelete').addEventListener('click', closeDeleteModal)
   document.getElementById('cancelDelete').addEventListener('click', closeDeleteModal)
@@ -24,6 +29,9 @@ function bindEvents() {
 
   document.getElementById('modalProjekt').addEventListener('click', e => {
     if (e.target.id === 'modalProjekt') closeProjektModal()
+  })
+  document.getElementById('modalZeit').addEventListener('click', e => {
+    if (e.target.id === 'modalZeit') closeZeitModal()
   })
   document.getElementById('modalDelete').addEventListener('click', e => {
     if (e.target.id === 'modalDelete') closeDeleteModal()
@@ -52,6 +60,7 @@ async function ladeProjekte() {
 
   projekte = data
   renderProjekte(data)
+  fuelleZeitProjektSelect(data)
 }
 
 function renderProjekte(data) {
@@ -108,6 +117,9 @@ function renderZeitenTabelle(zeiten, projektId) {
       <tr>
         <td class="col-datum">${datum}</td>
         <td class="col-stunden">${z.Stunden}h</td>
+        <td class="col-actions">
+          <button class="btn-icon danger" onclick="deleteZeitConfirm(${z.id})">🗑</button>
+        </td>
       </tr>
     `
   }).join('')
@@ -184,9 +196,69 @@ async function deleteProjekt(id) {
   ladeProjekte()
 }
 
+function openZeitModal() {
+  // Standardmässig jetzt als Startzeit
+  const now = new Date()
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
+  document.getElementById('zeitStart').value = now.toISOString().slice(0, 16)
+  document.getElementById('zeitStunden').value = ''
+  document.getElementById('zeitProjekt').value = ''
+  document.getElementById('modalZeit').classList.remove('hidden')
+}
+
+function closeZeitModal() {
+  document.getElementById('modalZeit').classList.add('hidden')
+}
+
+async function saveZeit() {
+  const projektId = document.getElementById('zeitProjekt').value
+  const start = document.getElementById('zeitStart').value
+  const stunden = parseFloat(document.getElementById('zeitStunden').value)
+
+  if (!projektId) { showToast('Bitte Projekt wählen', 'error'); return }
+  if (!start) { showToast('Bitte Datum & Startzeit angeben', 'error'); return }
+  if (!stunden || stunden <= 0) { showToast('Bitte gültige Stunden angeben', 'error'); return }
+
+  const { error } = await supabase.from('Zeiten').insert({
+    Projekt_id: parseInt(projektId),
+    Start_Zeit: new Date(start).toISOString(),
+    Stunden: stunden
+  })
+
+  if (error) { showToast('Fehler: ' + error.message, 'error'); return }
+
+  showToast('Zeit eingetragen', 'success')
+  closeZeitModal()
+  ladeProjekte()
+}
+
+window.deleteZeitConfirm = function(id) {
+  document.getElementById('deleteMessage').textContent = 'Diesen Zeiteintrag wirklich löschen?'
+  deleteCallback = () => deleteZeit(id)
+  document.getElementById('modalDelete').classList.remove('hidden')
+}
+
+async function deleteZeit(id) {
+  const { error } = await supabase.from('Zeiten').delete().eq('id', id)
+  if (error) { showToast('Fehler: ' + error.message, 'error'); return }
+  showToast('Eintrag gelöscht', 'success')
+  ladeProjekte()
+}
+
 function closeDeleteModal() {
   document.getElementById('modalDelete').classList.add('hidden')
   deleteCallback = null
+}
+
+function fuelleZeitProjektSelect(data) {
+  const select = document.getElementById('zeitProjekt')
+  select.innerHTML = '<option value="">Projekt wählen...</option>'
+  data.forEach(p => {
+    const option = document.createElement('option')
+    option.value = p.id
+    option.textContent = p.Name
+    select.appendChild(option)
+  })
 }
 
 function formatDatum(isoString) {
