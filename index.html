@@ -17,7 +17,7 @@
         <span class="logo">ARBEITSZEITERFASSUNG</span>
     </div>
     <div class="header-right">
-      <button id="btnNeuesProjekt" class="btn-outline">+ Projekt</button>
+        <button id="btnNeuesProjekt" class="btn-outline">+ Projekt</button>
     </div>
 </header>
 
@@ -30,23 +30,39 @@
 
 <div id="modalProjekt" class="modal-overlay hidden">
     <div class="modal">
-      <div class="modal-header">
-        <span class="modal-title" id="modalProjektTitel">Neues Projekt</span>
-        <button class="modal-close" id="closeProjekt">✕</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="projektEditId" />
-        <label>Name *</label>
-        <input type="text" id="projektName" placeholder="Projektname" />
-        <label>Beschreibung</label>
-        <textarea id="projektBeschreibung" placeholder="Optionale Beschreibung" rows="3"></textarea>
-        <div class="modal-actions">
-          <button class="btn-outline" id="cancelProjekt">Abbrechen</button>
-          <button class="btn-primary" id="saveProjekt">Speichern</button>
+        <div class="modal-header">
+            <span class="modal-title" id="modalProjektTitel">Neues Projekt</span>
+            <button class="modal-close" id="closeProjekt">✕</button>
         </div>
-      </div>
+        <div class="modal-body">
+            <input type="hidden" id="projektEditId"/>
+            <label>Name *</label>
+            <input type="text" id="projektName" placeholder="Projektname"/>
+            <label>Beschreibung</label>
+            <textarea id="projektBeschreibung" placeholder="Optionale Beschreibung" rows="3"></textarea>
+            <div class="modal-actions">
+                <button class="btn-outline" id="cancelProjekt">Abbrechen</button>
+                <button class="btn-primary" id="saveProjekt">Speichern</button>
+            </div>
+        </div>
     </div>
-  </div>
+</div>
+
+<div id="modalDelete" class="modal-overlay hidden">
+    <div class="modal modal-small">
+        <div class="modal-header">
+            <span class="modal-title">Löschen bestätigen</span>
+            <button class="modal-close" id="closeDelete">✕</button>
+        </div>
+        <div class="modal-body">
+            <p id="deleteMessage">Sicher löschen?</p>
+            <div class="modal-actions">
+                <button class="btn-outline" id="cancelDelete">Abbrechen</button>
+                <button class="btn-danger" id="confirmDelete">Löschen</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <footer>
 </footer>

@@ -15,12 +15,20 @@ function bindEvents() {
   document.getElementById('cancelProjekt').addEventListener('click', closeProjektModal)
   document.getElementById('saveProjekt').addEventListener('click', saveProjekt)
 
+  document.getElementById('closeDelete').addEventListener('click', closeDeleteModal)
+  document.getElementById('cancelDelete').addEventListener('click', closeDeleteModal)
+  document.getElementById('confirmDelete').addEventListener('click', () => {
+    if (deleteCallback) deleteCallback()
+    closeDeleteModal()
+  })
+
   document.getElementById('modalProjekt').addEventListener('click', e => {
     if (e.target.id === 'modalProjekt') closeProjektModal()
   })
+  document.getElementById('modalDelete').addEventListener('click', e => {
+    if (e.target.id === 'modalDelete') closeDeleteModal()
+  })
 }
-
-
 
 async function ladeProjekte() {
   const liste = document.getElementById('projektListe')
@@ -67,6 +75,9 @@ function renderProjekte(data) {
         <span class="projekt-name">${escHtml(projekt.Name)}</span>
         <span class="projekt-beschreibung-small">${escHtml(projekt.Beschreibung || '')}</span>
         <span class="projekt-total">${totalStunden}h</span>
+        <div class="projekt-actions">
+          <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id}, '${escHtml(projekt.Name)}')">🗑</button>
+        </div>
       </div>
       <div class="projekt-body">
         <div class="projekt-body-inner">
@@ -154,6 +165,28 @@ async function saveProjekt() {
 
   closeProjektModal()
   ladeProjekte()
+}
+
+window.deleteProjektConfirm = function(id, name) {
+  document.getElementById('deleteMessage').textContent = `Projekt "${name}" wirklich löschen? Alle Zeiteinträge werden ebenfalls gelöscht.`
+  deleteCallback = () => deleteProjekt(id)
+  document.getElementById('modalDelete').classList.remove('hidden')
+}
+
+async function deleteProjekt(id) {
+  await supabase.from('Zeiten').delete().eq('Projekt_id', id)
+  await supabase.from('Projekt_Person').delete().eq('Projekt_id', id)
+
+  const { error } = await supabase.from('Projekt').delete().eq('id', id)
+  if (error) { showToast('Fehler: ' + error.message, 'error'); return }
+
+  showToast('Projekt gelöscht', 'success')
+  ladeProjekte()
+}
+
+function closeDeleteModal() {
+  document.getElementById('modalDelete').classList.add('hidden')
+  deleteCallback = null
 }
 
 function formatDatum(isoString) {

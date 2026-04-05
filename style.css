@@ -73,6 +73,23 @@ button {
 }
 .btn-primary:hover { background: var(--accent-dim); }
 
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-danger:hover { background: #e03333; }
+
+.btn-icon {
+  background: transparent;
+  color: var(--text-muted);
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  border-radius: 4px;
+}
+.btn-icon:hover { color: var(--text); background: var(--border); }
+.btn-icon.danger:hover { color: var(--danger); }
+
 main {
   max-width: 800px;
   margin: 0 auto;
