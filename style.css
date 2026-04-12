@@ -1,14 +1,14 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #dcdcdc;
-  --surface: #f4f7ff;
-  --border: rgba(84, 84, 84, 0.4);
+  --bg: #42513C;
+  --surface: #4A593C;
+  --border: rgba(30, 30, 30, 0.4);
   --border-hi: #3a3a3a;
-  --text: rgba(46, 206, 255, 0.68);
+  --text: #D2B12F;
   --text-muted:#888;
-  --accent: #3157f1;
-  --accent-dim: #2ef7ff;
+  --accent: #9D9941;
+  --accent-dim: #D2B12F;
   --danger:    #ff4d4d;
   --radius:    6px;
   --mono:      'DM Mono', monospace;
@@ -183,7 +183,7 @@ main {
 
 .projekt-body {
   display: none;
-  background: rgb(244, 247, 255);
+  background: #c5d3c3;
   border-top: 1px solid var(--border);
 }
 
