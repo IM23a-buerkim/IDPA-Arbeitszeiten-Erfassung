@@ -85,7 +85,8 @@ function renderProjekte(data) {
         <span class="projekt-beschreibung-small">${escHtml(projekt.Beschreibung || '')}</span>
         <span class="projekt-total">${totalStunden}h</span>
         <div class="projekt-actions">
-          <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id}, '${escHtml(projekt.Name)}')">🗑</button>
+            <button class="btn-icon" onclick="event.stopPropagation(); editProjekt(${projekt.id})">✏️</button>
+            <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id}, '${escHtml(projekt.Name)}')">🗑</button>
         </div>
       </div>
       <div class="projekt-body">
@@ -177,6 +178,11 @@ async function saveProjekt() {
 
   closeProjektModal()
   ladeProjekte()
+}
+
+window.editProjekt = function(id) {
+  const p = projekte.find(p => p.id === id)
+  if (p) openProjektModal(p)
 }
 
 window.deleteProjektConfirm = function(id, name) {
