@@ -258,6 +258,10 @@ main {
 
 .modal-small { max-width: 340px; }
 
+#modalDelete {
+  z-index: 200;
+}
+
 @keyframes modalIn {
   from { opacity: 0; transform: translateY(-8px); }
   to   { opacity: 1; transform: translateY(0); }
