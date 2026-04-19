@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function bindEvents() {
   document.getElementById('btnNeuesProjekt').addEventListener('click', () => openProjektModal())
-  document.getElementById('btnZeitEintragen').addEventListener('click', openZeitModal)
 
   document.getElementById('closeProjekt').addEventListener('click', closeProjektModal)
   document.getElementById('cancelProjekt').addEventListener('click', closeProjektModal)
@@ -60,7 +59,6 @@ async function ladeProjekte() {
 
   projekte = data
   renderProjekte(data)
-  fuelleZeitProjektSelect(data)
 }
 
 function renderProjekte(data) {
@@ -85,7 +83,9 @@ function renderProjekte(data) {
         <span class="projekt-beschreibung-small">${escHtml(projekt.Beschreibung || '')}</span>
         <span class="projekt-total">${totalStunden}h</span>
         <div class="projekt-actions">
-          <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id}, '${escHtml(projekt.Name)}')">🗑</button>
+            <button class="btn-icon" onclick="event.stopPropagation(); openZeitModal(${projekt.id})">+ Zeit</button>
+            <button class="btn-icon" onclick="event.stopPropagation(); editProjekt(${projekt.id})">✏️</button>
+            <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id}, '${escHtml(projekt.Name)}')">🗑</button>
         </div>
       </div>
       <div class="projekt-body">
@@ -179,6 +179,11 @@ async function saveProjekt() {
   ladeProjekte()
 }
 
+window.editProjekt = function(id) {
+  const p = projekte.find(p => p.id === id)
+  if (p) openProjektModal(p)
+}
+
 window.deleteProjektConfirm = function(id, name) {
   document.getElementById('deleteMessage').textContent = `Projekt "${name}" wirklich löschen? Alle Zeiteinträge werden ebenfalls gelöscht.`
   deleteCallback = () => deleteProjekt(id)
@@ -196,13 +201,12 @@ async function deleteProjekt(id) {
   ladeProjekte()
 }
 
-function openZeitModal() {
-  // Standardmässig jetzt als Startzeit
+window.openZeitModal = function(projektId) {
   const now = new Date()
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
+  document.getElementById('zeitProjektId').value = projektId
   document.getElementById('zeitStart').value = now.toISOString().slice(0, 16)
   document.getElementById('zeitStunden').value = ''
-  document.getElementById('zeitProjekt').value = ''
   document.getElementById('modalZeit').classList.remove('hidden')
 }
 
@@ -211,11 +215,11 @@ function closeZeitModal() {
 }
 
 async function saveZeit() {
-  const projektId = document.getElementById('zeitProjekt').value
+  const projektId = document.getElementById('zeitProjektId').value
   const start = document.getElementById('zeitStart').value
   const stunden = parseFloat(document.getElementById('zeitStunden').value)
 
-  if (!projektId) { showToast('Bitte Projekt wählen', 'error'); return }
+  if (!projektId) { showToast('Kein Projekt gefunden', 'error'); return }
   if (!start) { showToast('Bitte Datum & Startzeit angeben', 'error'); return }
   if (!stunden || stunden <= 0) { showToast('Bitte gültige Stunden angeben', 'error'); return }
 
@@ -248,17 +252,6 @@ async function deleteZeit(id) {
 function closeDeleteModal() {
   document.getElementById('modalDelete').classList.add('hidden')
   deleteCallback = null
-}
-
-function fuelleZeitProjektSelect(data) {
-  const select = document.getElementById('zeitProjekt')
-  select.innerHTML = '<option value="">Projekt wählen...</option>'
-  data.forEach(p => {
-    const option = document.createElement('option')
-    option.value = p.id
-    option.textContent = p.Name
-    select.appendChild(option)
-  })
 }
 
 function formatDatum(isoString) {

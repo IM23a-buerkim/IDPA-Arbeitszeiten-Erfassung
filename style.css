@@ -193,6 +193,12 @@ main {
   padding: 16px 20px;
 }
 
+.projekt-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .zeiten-table {
   width: 100%;
   border-collapse: collapse;
