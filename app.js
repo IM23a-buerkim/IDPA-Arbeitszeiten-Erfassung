@@ -85,7 +85,7 @@ function renderProjekte(data) {
         <div class="projekt-actions">
             <button class="btn-icon" onclick="event.stopPropagation(); openZeitModal(${projekt.id})">+ Zeit</button>
             <button class="btn-icon" onclick="event.stopPropagation(); editProjekt(${projekt.id})">✏️</button>
-            <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id}, '${escHtml(projekt.Name)}')">🗑</button>
+            <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id})">🗑</button>
         </div>
       </div>
       <div class="projekt-body">
@@ -184,7 +184,9 @@ window.editProjekt = function(id) {
   if (p) openProjektModal(p)
 }
 
-window.deleteProjektConfirm = function(id, name) {
+window.deleteProjektConfirm = function(id) {
+  const p = projekte.find(p => p.id === id)
+  const name = p ? p.Name : 'dieses Projekt'
   document.getElementById('deleteMessage').textContent = `Projekt "${name}" wirklich löschen? Alle Zeiteinträge werden ebenfalls gelöscht.`
   deleteCallback = () => deleteProjekt(id)
   document.getElementById('modalDelete').classList.remove('hidden')
