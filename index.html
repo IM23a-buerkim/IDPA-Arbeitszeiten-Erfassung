@@ -18,7 +18,6 @@
     </div>
     <div class="header-right">
         <button id="btnNeuesProjekt" class="btn-outline">+ Projekt</button>
-        <button id="btnZeitEintragen" class="btn-primary">+ Zeit eintragen</button>
     </div>
 </header>
 
@@ -72,10 +71,7 @@
             <button class="modal-close" id="closeZeit">✕</button>
         </div>
         <div class="modal-body">
-            <label>Projekt *</label>
-            <select id="zeitProjekt">
-                <option value="">Projekt wählen...</option>
-            </select>
+            <input type="hidden" id="zeitProjektId"/>
             <label>Datum & Startzeit *</label>
             <input type="datetime-local" id="zeitStart"/>
             <label>Stunden *</label>
