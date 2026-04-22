@@ -348,6 +348,128 @@ header {
   z-index: 1;
 }
 
+.monat-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.monat-wochentag {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 8px 0;
+  text-transform: uppercase;
+}
+
+.monat-tag {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  min-height: 90px;
+  padding: 6px;
+  transition: border-color 0.15s;
+}
+
+.monat-tag:hover { border-color: var(--border-hi); }
+.monat-tag.heute { border-color: var(--accent); }
+.monat-tag.anderer-monat { opacity: 0.35; }
+
+.tag-nummer {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.monat-tag.heute .tag-nummer {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.tag-eintraege {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tag-eintrag {
+  font-size: 0.7rem;
+  padding: 2px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #0f0f0f;
+  font-weight: 500;
+}
+
+.jahr-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.jahr-monat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.jahr-monat-name {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.jahr-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.jahr-mini-wt {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 2px 0;
+}
+
+.jahr-mini-tag {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  text-align: center;
+  padding: 3px 1px;
+  border-radius: 2px;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.jahr-mini-tag.hat-eintraege {
+  color: #0f0f0f;
+  font-weight: 600;
+}
+
+.jahr-mini-tag.heute {
+  outline: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.jahr-monat-total {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  text-align: right;
+}
+
 .toast {
   position: fixed;
   bottom: 28px;
