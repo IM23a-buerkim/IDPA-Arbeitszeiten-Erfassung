@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – Arbeitszeiterfassung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style-login.css"/>
+</head>
+<body>
+
+  <div class="login-wrapper">
+    <div class="login-box">
+
+      <div class="login-logo">ARBEITSZEITERFASSUNG</div>
+
+      <div id="loginForm">
+        <label>E-Mail</label>
+        <input type="email" id="loginEmail" placeholder="deine@email.com" autocomplete="email"/>
+        <label>Passwort</label>
+        <input type="password" id="loginPasswort" placeholder="••••••••" autocomplete="current-password"/>
+        <div id="loginError" class="form-msg error"></div>
+        <div class="form-actions">
+          <button class="btn-outline" id="btnRegister">Registrieren</button>
+          <button class="btn-primary" id="btnLogin">Anmelden</button>
+        </div>
+        <div class="form-link">
+          <a href="#" id="btnPasswortReset">Passwort vergessen?</a>
+        </div>
+      </div>
+
+      <div id="resetForm" style="display:none">
+        <label>E-Mail für Passwort-Reset</label>
+        <input type="email" id="resetEmail" placeholder="deine@email.com" autocomplete="email"/>
+        <div id="resetMsg" class="form-msg"></div>
+        <div class="form-actions">
+          <button class="btn-outline" id="btnResetZurueck">← Zurück</button>
+          <button class="btn-primary" id="btnResetSenden">Link senden</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script type="module" src="login.js"></script>
+</body>
+</html>

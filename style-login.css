@@ -1,0 +1,130 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #42513C;
+  --surface:   #4A593C;
+  --border:    rgba(30, 30, 30, 0.4);
+  --border-hi: #3a3a3a;
+  --text:      #D2B12F;
+  --text-muted:#888;
+  --accent:    #9D9941;
+  --accent-dim:#D2B12F;
+  --danger:    #ff4d4d;
+  --radius:    6px;
+  --mono:      'DM Mono', monospace;
+  --sans:      'DM Sans', sans-serif;
+}
+
+html { font-size: 15px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+}
+
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-box {
+  background: var(--surface);
+  border: 1px solid var(--border-hi);
+  border-radius: 8px;
+  padding: 40px 36px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.login-logo {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  margin-bottom: 32px;
+}
+
+label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
+  margin-top: 16px;
+  margin-bottom: 6px;
+}
+
+input[type="email"],
+input[type="password"] {
+  background: var(--bg);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  padding: 10px 12px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+input:focus { border-color: var(--accent); }
+
+.form-msg {
+  font-size: 0.82rem;
+  margin-top: 10px;
+  min-height: 18px;
+  display: none;
+}
+.form-msg.error  { color: var(--danger); display: block; }
+.form-msg.success { color: var(--accent); display: block; }
+
+button {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius);
+  padding: 9px 18px;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0f0f0f;
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent-dim); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-hi);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.form-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.form-link {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.form-link a {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.form-link a:hover { color: var(--text); }
