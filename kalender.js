@@ -17,9 +17,15 @@ let alleProjekte = []
 let aktiveProjekte = new Set()
 
 document.addEventListener('DOMContentLoaded', async () => {
-    await ladeDaten()
-    bindEvents()
-    render()
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) {
+    window.location.href = 'login.html'
+    return
+  }
+
+  await ladeDaten()
+  bindEvents()
+  render()
 })
 
 async function ladeDaten() {

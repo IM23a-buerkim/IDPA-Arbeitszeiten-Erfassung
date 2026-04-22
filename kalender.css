@@ -297,7 +297,7 @@ header {
 
 .tag-stunden-block {
   position: relative;
-  height: 26px;
+  height: 23px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -358,7 +358,7 @@ header {
 
 .woche-zelle {
   border: 1px solid var(--border);
-  height: 28px;
+  height: 20px;
   position: relative;
   background: var(--surface);
 }

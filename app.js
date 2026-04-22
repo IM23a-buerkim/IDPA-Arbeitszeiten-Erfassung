@@ -4,10 +4,15 @@ let projekte = []
 let deleteCallback = null
 let zeigeErledigt = false
 let sortierung = 'neu-alt'
+let aktuellerUser = null
 
-document.addEventListener('DOMContentLoaded', () => {
-    ladeProjekte()
-    bindEvents()
+document.addEventListener('DOMContentLoaded', async () => {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) { window.location.href = 'login.html'; return }
+  aktuellerUser = session.user
+
+  ladeProjekte()
+  bindEvents()
 })
 
 function bindEvents() {
@@ -49,6 +54,11 @@ function bindEvents() {
         document.getElementById('btnErledigt').textContent = zeigeErledigt ? 'Alle' : '+ Erledigt'
         renderProjekte(projekte)
     })
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+    await supabase.auth.signOut()
+    window.location.href = 'login.html'
+  })
 }
 
 async function ladeProjekte() {
