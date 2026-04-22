@@ -1,53 +1,65 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kalender – Arbeitszeiterfassung</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="kalender.css" />
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Kalender – Arbeitszeiterfassung</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="kalender.css"/>
 </head>
 <body>
 
-  <header>
+<header>
     <div class="header-left">
-      <a href="index.html" class="back-btn">← Zurück</a>
-      <span class="logo">KALENDER</span>
+        <a href="index.html" class="back-btn">← Zurück</a>
+        <span class="logo">KALENDER</span>
     </div>
     <div class="header-center">
-      <button id="btnPrev" class="nav-btn">‹</button>
-      <span id="zeitraumLabel" class="zeitraum-label"></span>
-      <button id="btnNext" class="nav-btn">›</button>
-      <button id="btnHeute" class="btn-heute">Heute</button>
+        <button id="btnPrev" class="nav-btn">‹</button>
+        <span id="zeitraumLabel" class="zeitraum-label"></span>
+        <button id="btnNext" class="nav-btn">›</button>
+        <button id="btnHeute" class="btn-heute">Heute</button>
     </div>
     <div class="header-right">
-      <div class="ansicht-tabs">
-        <button class="tab-btn" data-ansicht="tag">Tag</button>
-        <button class="tab-btn active" data-ansicht="woche">Woche</button>
-      </div>
+        <div class="ansicht-tabs">
+            <button class="tab-btn" data-ansicht="tag">Tag</button>
+            <button class="tab-btn active" data-ansicht="woche">Woche</button>
+            <button class="tab-btn" data-ansicht="monat">Monat</button>
+            <button class="tab-btn" data-ansicht="jahr">Jahr</button>
+            <button class="tab-btn" data-ansicht="custom">Custom</button>
+        </div>
     </div>
-  </header>
+</header>
 
-  <div class="layout">
+<div id="customBar" class="custom-bar hidden">
+    <label>Von</label>
+    <input type="date" id="customVon"/>
+    <label>Bis</label>
+    <input type="date" id="customBis"/>
+    <button class="btn-primary" id="btnCustomAnwenden">Anwenden</button>
+</div>
+
+<div class="layout">
     <aside class="sidebar">
-      <div class="sidebar-section">
-        <div class="sidebar-title">Projekte</div>
-        <div id="projektFilter" class="projekt-filter"></div>
-      </div>
-      <div class="sidebar-section">
-        <div class="sidebar-title">Zeitraum Total</div>
-        <div id="statsBox" class="stats-box"></div>
-      </div>
+        <div class="sidebar-section">
+            <div class="sidebar-title">Projekte</div>
+            <div id="projektFilter" class="projekt-filter"></div>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-title">Zeitraum Total</div>
+            <div id="statsBox" class="stats-box"></div>
+        </div>
     </aside>
 
     <main class="kalender-main">
-      <div id="kalenderContainer" class="kalender-container"></div>
+        <div id="kalenderContainer" class="kalender-container"></div>
     </main>
-  </div>
+</div>
 
-  <div id="toast" class="toast hidden"></div>
+<div id="toast" class="toast hidden"></div>
 
-  <script type="module" src="kalender.js"></script>
+<script type="module" src="kalender.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import {supabase} from './supabaseClient.js'
 
 const FARBEN = [
-    '#9D9941', '#6B8E5A', '#8B7355', '#5A7A8B', '#8B5A7A',
+    '#7766a9', '#6B8E5A', '#8B7355', '#5A7A8B', '#8B5A7A',
     '#7A8B5A', '#5A6B8B', '#8B6B5A', '#6B5A8B', '#5A8B6B',
     '#A0522D', '#4682B4', '#8FBC8F', '#CD853F', '#708090'
 ]
@@ -10,6 +10,8 @@ let ansicht = 'woche'
 let heute = new Date()
 heute.setHours(0, 0, 0, 0)
 let ankerDatum = new Date(heute)
+let customVon = null
+let customBis = null
 let alleZeiten = []
 let alleProjekte = []
 let aktiveProjekte = new Set()
@@ -58,8 +60,22 @@ function bindEvents() {
             ansicht = btn.dataset.ansicht
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'))
             btn.classList.add('active')
+            document.getElementById('customBar').classList.toggle('hidden', ansicht !== 'custom')
             render()
         })
+    })
+
+    document.getElementById('btnCustomAnwenden').addEventListener('click', () => {
+        const von = document.getElementById('customVon').value
+        const bis = document.getElementById('customBis').value
+        if (!von || !bis) {
+            showToast('Bitte beide Daten wählen', 'error');
+            return
+        }
+        customVon = new Date(von)
+        customBis = new Date(bis)
+        customBis.setHours(23, 59, 59, 999)
+        render()
     })
 }
 
@@ -71,6 +87,12 @@ function navigiere(richtung) {
             break
         case 'woche':
             d.setDate(d.getDate() + richtung * 7);
+            break
+        case 'monat':
+            d.setMonth(d.getMonth() + richtung);
+            break
+        case 'jahr':
+            d.setFullYear(d.getFullYear() + richtung);
             break
     }
     ankerDatum = d
@@ -87,18 +109,24 @@ function renderFilter() {
 
     if (erledigte.length > 0) {
         const trenner = document.createElement('div')
-        trenner.className = 'filter-trenner'
         trenner.innerHTML = `<span>Erledigt (${erledigte.length})</span><span>▶</span>`
+        trenner.style.cssText = 'font-family:var(--mono);font-size:0.7rem;color:var(--text-muted);margin-top:12px;cursor:pointer;display:flex;justify-content:space-between;padding:4px 0;border-top:1px solid var(--border)'
         container.appendChild(trenner)
 
         const gruppe = document.createElement('div')
-        gruppe.style.display = 'none'
+        gruppe.style.display = 'none'  // standardmässig eingeklappt
+
         erledigte.forEach((p, i) => gruppe.appendChild(erstelleFilterItem(p, offene.length + i)))
         container.appendChild(gruppe)
 
         trenner.addEventListener('click', () => {
             const offen = gruppe.style.display === 'none'
-            gruppe.style.cssText = offen ? 'display:flex;flex-direction:column;gap:8px;margin-top:4px' : 'display:none'
+            gruppe.style.display = offen ? 'flex' : 'none'
+            if (offen) {
+                gruppe.style.flexDirection = 'column';
+                gruppe.style.gap = '8px';
+                gruppe.style.marginTop = '4px'
+            }
             trenner.querySelector('span:last-child').textContent = offen ? '▼' : '▶'
         })
     }
@@ -168,6 +196,15 @@ function render() {
         case 'woche':
             zeitraumZeiten = renderWoche(container);
             break
+        case 'monat':
+            zeitraumZeiten = renderMonat(container);
+            break
+        case 'jahr':
+            zeitraumZeiten = renderJahr(container);
+            break
+        case 'custom':
+            zeitraumZeiten = renderCustom(container);
+            break
     }
     renderStats(zeitraumZeiten)
 }
@@ -184,6 +221,15 @@ function updateLabel() {
             label.textContent = `${start.getDate()}. ${monate[start.getMonth()]} – ${end.getDate()}. ${monate[end.getMonth()]} ${end.getFullYear()}`
             break
         }
+        case 'monat':
+            label.textContent = `${monate[ankerDatum.getMonth()]} ${ankerDatum.getFullYear()}`
+            break
+        case 'jahr':
+            label.textContent = `${ankerDatum.getFullYear()}`
+            break
+        case 'custom':
+            label.textContent = customVon && customBis ? `${formatD(customVon)} – ${formatD(customBis)}` : 'Custom'
+            break
     }
 }
 
@@ -197,6 +243,10 @@ function wocheRange(datum) {
     sonntag.setDate(montag.getDate() + 6)
     sonntag.setHours(23, 59, 59, 999)
     return {start: montag, end: sonntag}
+}
+
+function formatD(d) {
+    return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`
 }
 
 function projektFarbe(projektId) {
@@ -361,6 +411,174 @@ function renderWoche(container) {
 
     container.appendChild(grid)
     return zeiten
+}
+
+function renderMonat(container) {
+    const jahr = ankerDatum.getFullYear()
+    const monat = ankerDatum.getMonth()
+    const von = new Date(jahr, monat, 1, 0, 0, 0)
+    const bis = new Date(jahr, monat + 1, 0, 23, 59, 59)
+    const zeiten = zeitenImBereich(von, bis)
+    const ersterTag = new Date(jahr, monat, 1)
+    const letzterTag = new Date(jahr, monat + 1, 0)
+
+    const grid = document.createElement('div')
+    grid.className = 'monat-grid'
+
+    ;['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(wt => {
+        const div = document.createElement('div')
+        div.className = 'monat-wochentag'
+        div.textContent = wt
+        grid.appendChild(div)
+    })
+
+    let startWT = ersterTag.getDay();
+    if (startWT === 0) startWT = 7
+    for (let i = 1; i < startWT; i++) {
+        const d = new Date(ersterTag);
+        d.setDate(d.getDate() - (startWT - i))
+        grid.appendChild(erstelleMonatTag(d, true, zeiten))
+    }
+    for (let d = 1; d <= letzterTag.getDate(); d++)
+        grid.appendChild(erstelleMonatTag(new Date(jahr, monat, d), false, zeiten))
+
+    let endWT = letzterTag.getDay();
+    if (endWT === 0) endWT = 7
+    for (let i = endWT + 1; i <= 7; i++) {
+        const d = new Date(letzterTag);
+        d.setDate(d.getDate() + (i - endWT))
+        grid.appendChild(erstelleMonatTag(d, true, zeiten))
+    }
+
+    container.appendChild(grid)
+    return zeiten
+}
+
+function erstelleMonatTag(datum, anderMonat, zeiten) {
+    const isHeute = datum.toDateString() === heute.toDateString()
+    const div = document.createElement('div')
+    div.className = 'monat-tag' + (isHeute ? ' heute' : '') + (anderMonat ? ' anderer-monat' : '')
+
+    const numDiv = document.createElement('div')
+    numDiv.className = 'tag-nummer'
+    numDiv.textContent = datum.getDate()
+    div.appendChild(numDiv)
+
+    const eintraegeDiv = document.createElement('div')
+    eintraegeDiv.className = 'tag-eintraege'
+    zeiten.filter(z => new Date(z.Start_Zeit).toDateString() === datum.toDateString()).forEach(z => {
+        const block = document.createElement('div')
+        block.className = 'tag-eintrag'
+        block.style.background = projektFarbe(z.Projekt_id)
+        block.textContent = `${projektName(z.Projekt_id)} ${z.Stunden}h`
+        block.title = `${projektName(z.Projekt_id)}: ${z.Stunden}h`
+        eintraegeDiv.appendChild(block)
+    })
+    div.appendChild(eintraegeDiv)
+    return div
+}
+
+function renderJahr(container) {
+    const jahr = ankerDatum.getFullYear()
+    const zeiten = zeitenImBereich(new Date(jahr, 0, 1), new Date(jahr, 11, 31, 23, 59, 59))
+    const grid = document.createElement('div')
+    grid.className = 'jahr-grid'
+    const monatsNamen = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+
+    for (let m = 0; m < 12; m++) {
+        const monatDiv = document.createElement('div')
+        monatDiv.className = 'jahr-monat'
+        const nameDiv = document.createElement('div')
+        nameDiv.className = 'jahr-monat-name'
+        nameDiv.textContent = monatsNamen[m]
+        monatDiv.appendChild(nameDiv)
+
+        const miniGrid = document.createElement('div')
+        miniGrid.className = 'jahr-mini-grid'
+        ;['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(wt => {
+            const d = document.createElement('div');
+            d.className = 'jahr-mini-wt';
+            d.textContent = wt[0];
+            miniGrid.appendChild(d)
+        })
+
+        const erster = new Date(jahr, m, 1);
+        const letzter = new Date(jahr, m + 1, 0)
+        let startWT = erster.getDay();
+        if (startWT === 0) startWT = 7
+        for (let i = 1; i < startWT; i++) miniGrid.appendChild(document.createElement('div'))
+
+        let monatTotal = 0
+        for (let d = 1; d <= letzter.getDate(); d++) {
+            const datum = new Date(jahr, m, d)
+            const tagStunden = zeiten.filter(z => new Date(z.Start_Zeit).toDateString() === datum.toDateString()).reduce((s, z) => s + (z.Stunden || 0), 0)
+            monatTotal += tagStunden
+            const tagDiv = document.createElement('div')
+            tagDiv.className = 'jahr-mini-tag' + (tagStunden > 0 ? ' hat-eintraege' : '') + (datum.toDateString() === heute.toDateString() ? ' heute' : '')
+            if (tagStunden > 0) tagDiv.style.background = FARBEN[Math.min(Math.floor(tagStunden / 2), FARBEN.length - 1)]
+            tagDiv.textContent = d
+            tagDiv.title = tagStunden > 0 ? `${formatD(datum)}: ${tagStunden.toFixed(1)}h` : ''
+            miniGrid.appendChild(tagDiv)
+        }
+
+        monatDiv.appendChild(miniGrid)
+        if (monatTotal > 0) {
+            const totalDiv = document.createElement('div');
+            totalDiv.className = 'jahr-monat-total';
+            totalDiv.textContent = `${monatTotal.toFixed(1)}h`;
+            monatDiv.appendChild(totalDiv)
+        }
+        grid.appendChild(monatDiv)
+    }
+
+    container.appendChild(grid)
+    return zeiten
+}
+
+function renderCustom(container) {
+    if (!customVon || !customBis) {
+        container.innerHTML = '<div style="color:var(--text-muted);padding:40px;text-align:center;font-family:var(--mono);font-size:0.85rem">Bitte Zeitraum wählen und anwenden.</div>'
+        return []
+    }
+    const zeiten = zeitenImBereich(customVon, customBis)
+    renderTagesListe(container, customVon, customBis, zeiten)
+    return zeiten
+}
+
+function renderTagesListe(container, von, bis, zeiten) {
+    const wrapper = document.createElement('div')
+    wrapper.style.cssText = 'display:flex;flex-direction:column;gap:8px'
+    const monate = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
+    const d = new Date(von);
+    d.setHours(0, 0, 0, 0)
+    let hatEintraege = false
+
+    while (d <= bis) {
+        const tagZeiten = zeiten.filter(z => new Date(z.Start_Zeit).toDateString() === d.toDateString())
+        if (tagZeiten.length > 0) {
+            hatEintraege = true
+            const row = document.createElement('div')
+            row.style.cssText = 'display:flex;align-items:flex-start;gap:16px;padding:10px 0;border-bottom:1px solid var(--border)'
+            const datumDiv = document.createElement('div')
+            datumDiv.style.cssText = 'font-family:var(--mono);font-size:0.8rem;color:var(--text-muted);min-width:100px'
+            datumDiv.textContent = `${String(d.getDate()).padStart(2, '0')}. ${monate[d.getMonth()]} ${d.getFullYear()}`
+            const eintraegeDiv = document.createElement('div')
+            eintraegeDiv.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px'
+            tagZeiten.forEach(z => {
+                const block = document.createElement('div')
+                block.style.cssText = `background:${projektFarbe(z.Projekt_id)};color:#0f0f0f;padding:3px 8px;border-radius:3px;font-size:0.78rem;font-weight:500`
+                block.textContent = `${projektName(z.Projekt_id)} · ${z.Stunden}h`
+                eintraegeDiv.appendChild(block)
+            })
+            row.appendChild(datumDiv);
+            row.appendChild(eintraegeDiv);
+            wrapper.appendChild(row)
+        }
+        d.setDate(d.getDate() + 1)
+    }
+
+    if (!hatEintraege) wrapper.innerHTML = '<div style="color:var(--text-muted);padding:40px;text-align:center;font-family:var(--mono);font-size:0.85rem">Keine Einträge in diesem Zeitraum.</div>'
+    container.appendChild(wrapper)
 }
 
 function showToast(msg, type = 'success') {
