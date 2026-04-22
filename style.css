@@ -36,6 +36,27 @@ header {
   z-index: 10;
 }
 
+.liste-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.liste-header .section-title {
+  margin-bottom: 0;
+}
+
+.liste-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-small {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
 .logo {
   font-family: var(--mono);
   font-size: 0.85rem;
@@ -65,6 +86,17 @@ button {
   border: 1px solid var(--border-hi);
 }
 .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  transition: all 0.15s;
+}
 
 .btn-primary {
   background: var(--accent);
@@ -105,7 +137,7 @@ main {
   margin-bottom: 20px;
 }
 
-.loading {
+.loading, .empty {
   color: var(--text-muted);
   font-size: 0.9rem;
   padding: 24px 0;
@@ -117,16 +149,15 @@ main {
   gap: 2px;
 }
 
-.loading {
+.erledigt-trenner {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
   color: var(--text-muted);
-  font-size: 0.9rem;
-  padding: 24px 0;
-}
-
-.empty {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  padding: 24px 0;
+  text-transform: uppercase;
+  padding: 20px 0 8px;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
 }
 
 .projekt-item {
@@ -138,6 +169,14 @@ main {
 
 .projekt-item:hover { border-color: var(--border-hi); }
 .projekt-item.open  { border-color: var(--accent); }
+
+.projekt-item.erledigt {
+  opacity: 0.6;
+}
+
+.projekt-item.erledigt .projekt-name {
+  text-decoration: line-through;
+}
 
 .projekt-header {
   display: flex;
@@ -181,6 +220,12 @@ main {
   flex-shrink: 0;
 }
 
+.projekt-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .projekt-body {
   display: none;
   background: #c5d3c3;
@@ -191,12 +236,6 @@ main {
 
 .projekt-body-inner {
   padding: 16px 20px;
-}
-
-.projekt-actions {
-  display: flex;
-  gap: 4px;
-  flex-shrink: 0;
 }
 
 .zeiten-table {

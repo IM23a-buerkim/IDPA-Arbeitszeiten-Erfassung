@@ -2,6 +2,8 @@ import {supabase} from './supabaseClient.js'
 
 let projekte = []
 let deleteCallback = null
+let zeigeErledigt = false
+let sortierung = 'neu-alt'
 
 document.addEventListener('DOMContentLoaded', () => {
     ladeProjekte()
@@ -35,6 +37,18 @@ function bindEvents() {
     document.getElementById('modalDelete').addEventListener('click', e => {
         if (e.target.id === 'modalDelete') closeDeleteModal()
     })
+
+    document.getElementById('btnSortierung').addEventListener('click', () => {
+        sortierung = sortierung === 'neu-alt' ? 'alt-neu' : 'neu-alt'
+        document.getElementById('btnSortierung').textContent = sortierung === 'neu-alt' ? '↓ Neu–Alt' : '↑ Alt–Neu'
+        renderProjekte(projekte)
+    })
+
+    document.getElementById('btnErledigt').addEventListener('click', () => {
+        zeigeErledigt = !zeigeErledigt
+        document.getElementById('btnErledigt').textContent = zeigeErledigt ? 'Alle' : '+ Erledigt'
+        renderProjekte(projekte)
+    })
 }
 
 async function ladeProjekte() {
@@ -43,13 +57,7 @@ async function ladeProjekte() {
 
     const {data, error} = await supabase
         .from('Projekt')
-        .select(`
-      id,
-      Name,
-      Beschreibung,
-      Zeiten (id, Start_Zeit, Stunden)
-    `)
-        .order('Name')
+        .select(`id, Name, Beschreibung, erstellt, erledigt, Zeiten (id, Start_Zeit, Stunden)`)
 
     if (error) {
         liste.innerHTML = '<div class="loading">Fehler beim Laden.</div>'
@@ -64,16 +72,41 @@ async function ladeProjekte() {
 function renderProjekte(data) {
     const liste = document.getElementById('projektListe')
 
-    if (!data || data.length === 0) {
-        liste.innerHTML = '<div class="empty">Noch keine Projekte. Erstelle dein erstes Projekt!</div>'
+    const offene = data.filter(p => !p.erledigt)
+    const erledigte = data.filter(p => p.erledigt)
+
+    const sortFn = (a, b) => {
+        const dA = new Date(a.erstellt || 0)
+        const dB = new Date(b.erstellt || 0)
+        return sortierung === 'neu-alt' ? dB - dA : dA - dB
+    }
+    offene.sort(sortFn)
+    erledigte.sort(sortFn)
+
+    // Welche anzeigen
+    const anzuzeigen = zeigeErledigt ? [...offene, ...erledigte] : offene
+
+    if (anzuzeigen.length === 0) {
+        liste.innerHTML = '<div class="empty">Keine Projekte gefunden.</div>'
         return
     }
 
     liste.innerHTML = ''
-    data.forEach(projekt => {
+
+    let erledigt_trenner_gesetzt = false
+
+    anzuzeigen.forEach(projekt => {
+        if (zeigeErledigt && projekt.erledigt && !erledigt_trenner_gesetzt) {
+            const trenner = document.createElement('div')
+            trenner.className = 'erledigt-trenner'
+            trenner.textContent = 'Erledigt'
+            liste.appendChild(trenner)
+            erledigt_trenner_gesetzt = true
+        }
+
         const totalStunden = ((projekt.Zeiten || []).reduce((sum, z) => sum + (z.Stunden || 0), 0)).toFixed(2)
         const item = document.createElement('div')
-        item.className = 'projekt-item'
+        item.className = 'projekt-item' + (projekt.erledigt ? ' erledigt' : '')
         item.dataset.id = projekt.id
 
         item.innerHTML = `
@@ -83,9 +116,12 @@ function renderProjekte(data) {
         <span class="projekt-beschreibung-small">${escHtml(projekt.Beschreibung || '')}</span>
         <span class="projekt-total">${totalStunden}h</span>
         <div class="projekt-actions">
-            <button class="btn-icon" onclick="event.stopPropagation(); openZeitModal(${projekt.id})">+ Zeit</button>
-            <button class="btn-icon" onclick="event.stopPropagation(); editProjekt(${projekt.id})">✏️</button>
-            <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id})">🗑</button>
+          <button class="btn-icon" onclick="event.stopPropagation(); openZeitModal(${projekt.id})">+ Zeit</button>
+          <button class="btn-icon" onclick="event.stopPropagation(); toggleErledigt(${projekt.id})" title="${projekt.erledigt ? 'Als offen markieren' : 'Als erledigt markieren'}">
+            ${projekt.erledigt ? '↩' : '✓'}
+          </button>
+          <button class="btn-icon" onclick="event.stopPropagation(); editProjekt(${projekt.id})">✏️</button>
+          <button class="btn-icon danger" onclick="event.stopPropagation(); deleteProjektConfirm(${projekt.id})">🗑</button>
         </div>
       </div>
       <div class="projekt-body">
@@ -95,7 +131,6 @@ function renderProjekte(data) {
       </div>
     `
 
-        // Accordion toggle
         item.querySelector('.projekt-header').addEventListener('click', () => {
             item.classList.toggle('open')
         })
@@ -175,7 +210,8 @@ async function saveProjekt() {
     } else {
         const {error} = await supabase
             .from('Projekt')
-            .insert({Name: name, Beschreibung: beschreibung || null})
+            .insert({Name: name, Beschreibung: beschreibung || null, erstellt: new Date().toISOString(), erledigt: false})
+
 
         if (error) {
             showToast('Fehler: ' + error.message, 'error');
@@ -185,6 +221,23 @@ async function saveProjekt() {
     }
 
     closeProjektModal()
+    ladeProjekte()
+}
+
+window.toggleErledigt = async function (id) {
+    const p = projekte.find(p => p.id === id)
+    if (!p) return
+
+    const {error} = await supabase
+        .from('Projekt')
+        .update({erledigt: !p.erledigt})
+        .eq('id', id)
+
+    if (error) {
+        showToast('Fehler: ' + error.message, 'error');
+        return
+    }
+    showToast(p.erledigt ? 'Als offen markiert' : 'Als erledigt markiert', 'success')
     ladeProjekte()
 }
 
