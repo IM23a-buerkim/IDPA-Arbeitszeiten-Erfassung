@@ -210,7 +210,12 @@ async function saveProjekt() {
     } else {
         const {error} = await supabase
             .from('Projekt')
-            .insert({Name: name, Beschreibung: beschreibung || null, erstellt: new Date().toISOString(), erledigt: false})
+            .insert({
+                Name: name,
+                Beschreibung: beschreibung || null,
+                erstellt: new Date().toISOString(),
+                erledigt: false
+            })
 
 
         if (error) {

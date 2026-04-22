@@ -132,6 +132,50 @@ header {
   font-weight: 500;
 }
 
+.custom-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.custom-bar.hidden { display: none; }
+
+.custom-bar label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.custom-bar input[type="date"] {
+  background: var(--bg);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  outline: none;
+}
+.custom-bar input[type="date"]:focus { border-color: var(--accent); }
+
+.btn-primary {
+  background: var(--accent);
+  color: #0f0f0f;
+  font-weight: 600;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  border: none;
+  border-radius: var(--radius);
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-primary:hover { background: var(--accent-dim); }
+
 .layout {
   display: flex;
   flex: 1;
@@ -148,8 +192,6 @@ header {
   gap: 24px;
   overflow-y: auto;
 }
-
-.sidebar-section {}
 
 .sidebar-title {
   font-family: var(--mono);
@@ -195,18 +237,6 @@ header {
   flex: 1;
 }
 
-.filter-trenner {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  margin-top: 12px;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  padding: 4px 0;
-  border-top: 1px solid var(--border);
-}
-
 .stats-box {
   display: flex;
   flex-direction: column;
@@ -246,7 +276,10 @@ header {
   font-size: 0.85rem;
   font-weight: 600;
 }
-.stat-total .stat-stunden { color: var(--accent-dim); }
+
+.stat-total .stat-stunden {
+  color: var(--accent-dim);
+}
 
 .kalender-main {
   flex: 1;
@@ -264,22 +297,21 @@ header {
 
 .tag-stunden-block {
   position: relative;
-  height: 28px;
+  height: 26px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
 
 .tag-eintrag-block {
   position: absolute;
+  left: 2px;
+  right: 2px;
   border-radius: 3px;
-  padding: 2px 4px;
-  font-size: 0.7rem;
+  padding: 3px 6px;
+  font-size: 0.75rem;
   color: #0f0f0f;
   font-weight: 500;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  z-index: 1;
 }
 
 .woche-grid {
@@ -291,6 +323,7 @@ header {
 .woche-tag-header {
   text-align: center;
   padding: 8px 4px;
+  font-size: 0.8rem;
 }
 
 .wt-name {
@@ -318,7 +351,6 @@ header {
   color: var(--text-muted);
   text-align: right;
   padding-right: 6px;
-  height: 28px;
   display: flex;
   align-items: flex-start;
   padding-top: 2px;
