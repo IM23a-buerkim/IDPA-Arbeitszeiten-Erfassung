@@ -15,7 +15,32 @@
       <a href="index.html" class="back-btn">← Zurück</a>
       <span class="logo">KALENDER</span>
     </div>
+    <div class="header-center">
+      <button id="btnPrev" class="nav-btn">‹</button>
+      <span id="zeitraumLabel" class="zeitraum-label"></span>
+      <button id="btnNext" class="nav-btn">›</button>
+      <button id="btnHeute" class="btn-heute">Heute</button>
+    </div>
+    <div class="header-right">
+    </div>
   </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">Projekte</div>
+        <div id="projektFilter" class="projekt-filter"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">Zeitraum Total</div>
+        <div id="statsBox" class="stats-box"></div>
+      </div>
+    </aside>
+
+    <main class="kalender-main">
+      <div id="kalenderContainer" class="kalender-container"></div>
+    </main>
+  </div>
 
   <div id="toast" class="toast hidden"></div>
 
