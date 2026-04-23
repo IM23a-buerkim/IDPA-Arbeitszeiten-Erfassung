@@ -304,14 +304,14 @@ header {
 
 .tag-eintrag-block {
   position: absolute;
-  left: 2px;
-  right: 2px;
   border-radius: 3px;
   padding: 3px 6px;
   font-size: 0.75rem;
   color: #0f0f0f;
   font-weight: 500;
   overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .woche-grid {
@@ -367,8 +367,6 @@ header {
 
 .woche-eintrag {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
   border-radius: 3px;
   font-size: 0.65rem;
   padding: 2px 4px;
