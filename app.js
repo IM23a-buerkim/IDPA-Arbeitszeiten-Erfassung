@@ -7,12 +7,15 @@ let sortierung = 'neu-alt'
 let aktuellerUser = null
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session) { window.location.href = 'login.html'; return }
-  aktuellerUser = session.user
+    const {data: {session}} = await supabase.auth.getSession()
+    if (!session) {
+        window.location.href = 'login.html';
+        return
+    }
+    aktuellerUser = session.user
 
-  ladeProjekte()
-  bindEvents()
+    ladeProjekte()
+    bindEvents()
 })
 
 function bindEvents() {
@@ -56,9 +59,9 @@ function bindEvents() {
     })
 
     document.getElementById('btnLogout').addEventListener('click', async () => {
-    await supabase.auth.signOut()
-    window.location.href = 'login.html'
-  })
+        await supabase.auth.signOut()
+        window.location.href = 'login.html'
+    })
 }
 
 async function ladeProjekte() {
@@ -224,7 +227,8 @@ async function saveProjekt() {
                 Name: name,
                 Beschreibung: beschreibung || null,
                 erstellt: new Date().toISOString(),
-                erledigt: false
+                erledigt: false,
+                user_id: aktuellerUser.id
             })
 
 
@@ -401,7 +405,8 @@ async function saveZeit() {
     const {error} = await supabase.from('Zeiten').insert({
         Projekt_id: parseInt(projektId),
         Start_Zeit: start,
-        Stunden: stunden
+        Stunden: stunden,
+        user_id: aktuellerUser.id
     })
 
     if (error) {
