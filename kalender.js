@@ -295,14 +295,92 @@ function berechneSpaltenlayout(zeiten) {
     return spalten
 }
 
+function berechneLayoutSegmente(zeiten, von, bis) {
+    const segmente = zeiten
+        .map(z => {
+            const start = new Date(z.Start_Zeit)
+            const ende = new Date(start.getTime() + (z.Stunden || 0) * 3600000)
+
+            if (start >= bis || ende <= von) return null
+
+            return {
+                ...z,
+                segmentStart: new Date(Math.max(start.getTime(), von.getTime())),
+                segmentEnde: new Date(Math.min(ende.getTime(), bis.getTime()))
+            }
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.segmentStart - b.segmentStart || a.segmentEnde - b.segmentEnde)
+
+    const layout = []
+    let cluster = []
+    let clusterEnde = null
+
+    function clusterAbschliessen() {
+        if (cluster.length === 0) return
+
+        const spaltenEnden = []
+
+        cluster.forEach(item => {
+            let spalteIndex = spaltenEnden.findIndex(ende => item.segmentStart >= ende)
+
+            if (spalteIndex === -1) {
+                spalteIndex = spaltenEnden.length
+                spaltenEnden.push(item.segmentEnde)
+            } else {
+                spaltenEnden[spalteIndex] = item.segmentEnde
+            }
+
+            item.spalteIndex = spalteIndex
+        })
+
+        const spaltenAnzahl = spaltenEnden.length || 1
+
+        cluster.forEach(item => {
+            layout.push({
+                ...item,
+                spaltenAnzahl
+            })
+        })
+
+        cluster = []
+        clusterEnde = null
+    }
+
+    segmente.forEach(item => {
+        if (cluster.length === 0) {
+            cluster.push(item)
+            clusterEnde = item.segmentEnde
+            return
+        }
+
+        if (item.segmentStart >= clusterEnde) {
+            clusterAbschliessen()
+            cluster.push(item)
+            clusterEnde = item.segmentEnde
+            return
+        }
+
+        cluster.push(item)
+
+        if (item.segmentEnde > clusterEnde) {
+            clusterEnde = item.segmentEnde
+        }
+    })
+
+    clusterAbschliessen()
+    return layout
+}
+
 function renderTag(container) {
-    const von = new Date(ankerDatum);
+    const von = new Date(ankerDatum)
     von.setHours(0, 0, 0, 0)
-    const bis = new Date(ankerDatum);
+
+    const bis = new Date(ankerDatum)
     bis.setHours(23, 59, 59, 999)
+
     const zeiten = zeitenImBereich(von, bis)
-    const spalten = berechneSpaltenlayout(zeiten)
-    const anzahlSpalten = spalten.length || 1
+    const layout = berechneLayoutSegmente(zeiten, von, bis)
 
     const grid = document.createElement('div')
     grid.className = 'tag-ansicht'
@@ -316,26 +394,31 @@ function renderTag(container) {
         const zelle = document.createElement('div')
         zelle.className = 'tag-stunden-block'
 
-        spalten.forEach((spalte, sIdx) => {
-            const breite = 100 / anzahlSpalten
-            const links = sIdx * breite
+        layout.forEach(z => {
+            const stundeStart = z.segmentStart.getHours() + z.segmentStart.getMinutes() / 60
+            const stundeEnde = z.segmentEnde.getHours() + z.segmentEnde.getMinutes() / 60
 
-            spalte.forEach(z => {
-                const zStart = new Date(z.Start_Zeit)
-                const zEnde = new Date(zStart.getTime() + z.Stunden * 3600000)
-                const stundeStart = zStart.getHours() + zStart.getMinutes() / 60
-                const stundeEnde = zEnde.getHours() + zEnde.getMinutes() / 60
+            if (stundeStart < h + 1 && stundeEnde > h) {
+                const breite = 100 / z.spaltenAnzahl
+                const links = z.spalteIndex * breite
 
-                if (stundeStart < h + 1 && stundeEnde > h) {
-                    const block = document.createElement('div')
-                    block.className = 'tag-eintrag-block'
-                    const topPct = Math.max(0, (stundeStart - h)) * 100
-                    const heightPct = (Math.min(stundeEnde, h + 1) - Math.max(stundeStart, h)) * 100
-                    block.style.cssText = `top:${topPct}%;height:${heightPct}%;left:${links}%;width:${breite - 1}%;background:${projektFarbe(z.Projekt_id)}`
-                    block.textContent = `${projektName(z.Projekt_id)} (${z.Stunden}h)`
-                    zelle.appendChild(block)
-                }
-            })
+                const block = document.createElement('div')
+                block.className = 'tag-eintrag-block'
+
+                const topPct = Math.max(0, (stundeStart - h)) * 100
+                const heightPct = (Math.min(stundeEnde, h + 1) - Math.max(stundeStart, h)) * 100
+
+                block.style.cssText = `
+                    top:${topPct}%;
+                    height:${heightPct}%;
+                    left:${links}%;
+                    width:${breite - 1}%;
+                    background:${projektFarbe(z.Projekt_id)}
+                `
+
+                block.textContent = `${projektName(z.Projekt_id)} (${z.Stunden}h)`
+                zelle.appendChild(block)
+            }
         })
 
         grid.appendChild(zelle)
@@ -346,27 +429,34 @@ function renderTag(container) {
 }
 
 function renderWoche(container) {
-    const {start, end} = wocheRange(ankerDatum)
+    const { start, end } = wocheRange(ankerDatum)
     const zeiten = zeitenImBereich(start, end)
     const wochentage = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
     const monate = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez']
 
-    const spaltenProTag = {}
+    const layoutProTag = {}
+
     for (let t = 0; t < 7; t++) {
-        const d = new Date(start);
-        d.setDate(start.getDate() + t)
-        const tagZeiten = zeiten.filter(z => new Date(z.Start_Zeit).toDateString() === d.toDateString())
-        spaltenProTag[t] = berechneSpaltenlayout(tagZeiten)
+        const tagVon = new Date(start)
+        tagVon.setDate(start.getDate() + t)
+        tagVon.setHours(0, 0, 0, 0)
+
+        const tagBis = new Date(tagVon)
+        tagBis.setHours(23, 59, 59, 999)
+
+        layoutProTag[t] = berechneLayoutSegmente(zeiten, tagVon, tagBis)
     }
 
     const grid = document.createElement('div')
     grid.className = 'woche-grid'
 
     grid.appendChild(document.createElement('div'))
+
     for (let t = 0; t < 7; t++) {
-        const d = new Date(start);
+        const d = new Date(start)
         d.setDate(start.getDate() + t)
         const isHeute = d.toDateString() === heute.toDateString()
+
         const div = document.createElement('div')
         div.className = 'woche-tag-header' + (isHeute ? ' heute' : '')
         div.innerHTML = `<div class="wt-name">${wochentage[t]}</div><div class="wt-datum">${d.getDate()}. ${monate[d.getMonth()]}</div>`
@@ -380,35 +470,38 @@ function renderWoche(container) {
         grid.appendChild(label)
 
         for (let t = 0; t < 7; t++) {
-            const d = new Date(start);
+            const d = new Date(start)
             d.setDate(start.getDate() + t)
+
             const zelle = document.createElement('div')
             zelle.className = 'woche-zelle' + (d.toDateString() === heute.toDateString() ? ' heute-col' : '')
 
-            const spalten = spaltenProTag[t]
-            const anzahlSpalten = spalten.length || 1
+            layoutProTag[t].forEach(z => {
+                const stundeStart = z.segmentStart.getHours() + z.segmentStart.getMinutes() / 60
+                const stundeEnde = z.segmentEnde.getHours() + z.segmentEnde.getMinutes() / 60
 
-            spalten.forEach((spalte, sIdx) => {
-                const breite = 100 / anzahlSpalten
-                const links = sIdx * breite
+                if (stundeStart < h + 1 && stundeEnde > h) {
+                    const breite = 100 / z.spaltenAnzahl
+                    const links = z.spalteIndex * breite
 
-                spalte.forEach(z => {
-                    const zStart = new Date(z.Start_Zeit)
-                    const zEnde = new Date(zStart.getTime() + z.Stunden * 3600000)
-                    const stundeStart = zStart.getHours() + zStart.getMinutes() / 60
-                    const stundeEnde = zEnde.getHours() + zEnde.getMinutes() / 60
+                    const block = document.createElement('div')
+                    block.className = 'woche-eintrag'
 
-                    if (stundeStart < h + 1 && stundeEnde > h) {
-                        const block = document.createElement('div')
-                        block.className = 'woche-eintrag'
-                        const topPct = Math.max(0, (stundeStart - h)) * 100
-                        const heightPct = (Math.min(stundeEnde, h + 1) - Math.max(stundeStart, h)) * 100
-                        block.style.cssText = `top:${topPct}%;height:${heightPct}%;left:${links}%;width:${breite - 1}%;background:${projektFarbe(z.Projekt_id)}`
-                        block.title = `${projektName(z.Projekt_id)}: ${z.Stunden}h`
-                        block.textContent = projektName(z.Projekt_id)
-                        zelle.appendChild(block)
-                    }
-                })
+                    const topPct = Math.max(0, (stundeStart - h)) * 100
+                    const heightPct = (Math.min(stundeEnde, h + 1) - Math.max(stundeStart, h)) * 100
+
+                    block.style.cssText = `
+                        top:${topPct}%;
+                        height:${heightPct}%;
+                        left:${links}%;
+                        width:${breite - 1}%;
+                        background:${projektFarbe(z.Projekt_id)}
+                    `
+
+                    block.title = `${projektName(z.Projekt_id)}: ${z.Stunden}h`
+                    block.textContent = projektName(z.Projekt_id)
+                    zelle.appendChild(block)
+                }
             })
 
             grid.appendChild(zelle)
