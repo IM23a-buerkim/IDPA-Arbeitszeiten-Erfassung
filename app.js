@@ -36,6 +36,8 @@ function bindEvents() {
         closeDeleteModal()
     })
 
+    document.getElementById('zeitStart').addEventListener('change', setzeMaxStundenBisMitternacht)
+
     document.getElementById('modalProjekt').addEventListener('click', e => {
         if (e.target.id === 'modalProjekt') closeProjektModal()
     })
@@ -294,6 +296,20 @@ window.openZeitModal = function (projektId) {
     document.getElementById('zeitStart').value = now.toISOString().slice(0, 16)
     document.getElementById('zeitStunden').value = ''
     document.getElementById('modalZeit').classList.remove('hidden')
+
+    function setzeMaxStundenBisMitternacht() {
+        const startWert = document.getElementById('zeitStart').value
+        if (!startWert) return
+
+        const start = new Date(startWert)
+        const tagesEnde = new Date(start)
+        tagesEnde.setHours(24, 0, 0, 0)
+
+        const maxStunden = (tagesEnde - start) / (1000 * 60 * 60)
+        document.getElementById('zeitStunden').max = maxStunden
+    }
+
+    setzeMaxStundenBisMitternacht()
 }
 
 function closeZeitModal() {
@@ -320,6 +336,16 @@ async function saveZeit() {
 
     const neuerStart = new Date(start)
     const neuesEnde = new Date(neuerStart.getTime() + stunden * 60 * 60 * 1000)
+
+    const tagesEnde = new Date(neuerStart)
+    tagesEnde.setHours(24, 0, 0, 0)
+
+    if (neuesEnde > tagesEnde) {
+        const maxStunden = (tagesEnde - neuerStart) / (1000 * 60 * 60)
+        const maxStundenRound = maxStunden.toFixed(2)
+        showToast(`Diese Zeit würde über Mitternacht gehen. Maximal erlaubt: ${maxStundenRound}h`, 'error')
+        return
+    }
 
     const {data: alleZeiten, error: ladeError} = await supabase
         .from('Zeiten')
