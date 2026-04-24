@@ -36,8 +36,6 @@ function bindEvents() {
         closeDeleteModal()
     })
 
-    document.getElementById('zeitStart').addEventListener('change', setzeMaxStundenBisMitternacht)
-
     document.getElementById('modalProjekt').addEventListener('click', e => {
         if (e.target.id === 'modalProjekt') closeProjektModal()
     })
@@ -292,28 +290,29 @@ async function deleteProjekt(id) {
 window.openZeitModal = function (projektId) {
     const now = new Date()
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
+
     document.getElementById('zeitProjektId').value = projektId
     document.getElementById('zeitStart').value = now.toISOString().slice(0, 16)
     document.getElementById('zeitStunden').value = ''
     document.getElementById('modalZeit').classList.remove('hidden')
-
-    function setzeMaxStundenBisMitternacht() {
-        const startWert = document.getElementById('zeitStart').value
-        if (!startWert) return
-
-        const start = new Date(startWert)
-        const tagesEnde = new Date(start)
-        tagesEnde.setHours(24, 0, 0, 0)
-
-        const maxStunden = (tagesEnde - start) / (1000 * 60 * 60)
-        document.getElementById('zeitStunden').max = maxStunden
-    }
 
     setzeMaxStundenBisMitternacht()
 }
 
 function closeZeitModal() {
     document.getElementById('modalZeit').classList.add('hidden')
+}
+
+function setzeMaxStundenBisMitternacht() {
+    const startWert = document.getElementById('zeitStart').value
+    if (!startWert) return
+
+    const start = new Date(startWert)
+    const tagesEnde = new Date(start)
+    tagesEnde.setHours(24, 0, 0, 0)
+
+    const maxStunden = (tagesEnde - start) / (1000 * 60 * 60)
+    document.getElementById('zeitStunden').max = maxStunden
 }
 
 async function saveZeit() {
