@@ -491,5 +491,5 @@ function showToast(msg, type = 'success') {
     clearTimeout(toastTimeout)
     toastTimeout = setTimeout(() => {
         toast.className = 'toast hidden'
-    }, 3000)
+    }, 6000)
 }

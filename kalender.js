@@ -686,5 +686,5 @@ function showToast(msg, type = 'success') {
     toast.className = `toast ${type}`
     setTimeout(() => {
         toast.className = 'toast hidden'
-    }, 3000)
+    }, 6000)
 }
